@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { Navigate, useLocation, type Location } from 'react-router';
+import { Link, Navigate, useLocation, type Location } from 'react-router';
 
 import { ApiError } from '../api/client';
 import { Notice } from '../ui/Notice';
 import { PageHeading } from '../ui/PageHeading';
 import { TextField } from '../ui/TextField';
-import { waitText } from '../ui/wait-text';
 import { useAuth } from './auth-context';
+import { tooManyTries } from './too-many-tries';
 
 export function LoginPage() {
   const { session, ended, login } = useAuth();
@@ -40,6 +40,9 @@ export function LoginPage() {
       {ended === 'expired' && !error && (
         <Notice tone="info">Your session ended. Log in again to carry on where you were.</Notice>
       )}
+      {ended === 'new-password' && !error && (
+        <Notice tone="success">Password changed. Log in with the new one.</Notice>
+      )}
       {error && <Notice tone="error">{error}</Notice>}
       <form onSubmit={(event) => void handleSubmit(event)} className="stack">
         <TextField
@@ -63,15 +66,16 @@ export function LoginPage() {
           {pending ? 'Logging in' : 'Log in'}
         </button>
       </form>
+      <p className="after-form">
+        <Link to="/forgot-password">Forgot your password?</Link>
+      </p>
     </main>
   );
 }
 
 function loginProblem(cause: unknown): string {
   if (!(cause instanceof ApiError)) return 'Login failed. Try again.';
-  if (cause.status === 429) {
-    return `Too many login attempts. Try again ${waitText(cause.retryAfterSeconds)}.`;
-  }
+  if (cause.status === 429) return tooManyTries(cause);
   // The API uses one message for a wrong username and a wrong password, so this cannot reveal
   // which accounts exist.
   if (cause.status === 401) return 'The username or password is wrong.';

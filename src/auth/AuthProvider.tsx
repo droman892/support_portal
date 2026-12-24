@@ -48,9 +48,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(() => setState({ session: null, ended: 'logout' }), []);
 
+  const endAfterNewPassword = useCallback(
+    () => setState({ session: null, ended: 'new-password' }),
+    [],
+  );
+
   const auth = useMemo<Auth>(
-    () => ({ session, ended, api, login, logout }),
-    [session, ended, api, login, logout],
+    () => ({ session, ended, api, login, logout, endAfterNewPassword }),
+    [session, ended, api, login, logout, endAfterNewPassword],
   );
   return <AuthContext value={auth}>{children}</AuthContext>;
 }

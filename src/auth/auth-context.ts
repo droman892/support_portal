@@ -6,10 +6,12 @@ import type { Session } from './session';
 export interface Auth {
   session: Session | null;
   /** How the last session ended, or null before the first login on this page. */
-  ended: 'expired' | 'logout' | null;
+  ended: 'expired' | 'logout' | 'new-password' | null;
   api: ApiClient;
   login: (username: string, password: string) => Promise<void>;
   logout: () => void;
+  /** Ends a session whose password was changed, because the API no longer accepts its token. */
+  endAfterNewPassword: () => void;
 }
 
 export const AuthContext = createContext<Auth | null>(null);

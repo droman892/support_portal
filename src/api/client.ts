@@ -66,6 +66,9 @@ export function createApiClient({ token, onUnauthorized }: ClientConfig = {}): A
       );
     }
 
+    // Some changes, such as a new password, succeed without anything to send back.
+    if (response.status === 204) return undefined as T;
+
     const body = await readJson(response);
     if (response.ok) {
       if (body === undefined)

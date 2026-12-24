@@ -143,3 +143,31 @@ test('a wrong password is refused', async ({ page }) => {
   await page.getByRole('button', { name: 'Log in' }).click();
   await expect(page.getByRole('alert')).toHaveText('The username or password is wrong.');
 });
+
+test('an agent changes their password and the old one stops working', async ({ page }) => {
+  const next = `${password}-2`;
+  await page.goto('/password');
+  await logIn(page, otherAgent);
+  await page.getByLabel('Current password').fill(password);
+  await page.getByLabel('New password', { exact: true }).fill(next);
+  await page.getByLabel('New password again').fill(next);
+  await press(page, 'Change password');
+  await expect(page.getByText('Log in with the new one')).toBeVisible();
+  await page.getByLabel('Username').fill(otherAgent.username);
+  await page.getByLabel('Password').fill(password);
+  await press(page, 'Log in');
+  await expect(page.getByRole('alert')).toHaveText('The username or password is wrong.');
+  await logIn(page, { username: otherAgent.username, password: next });
+});
+
+test('a reset request and a made-up code get safe answers', async ({ page }) => {
+  await page.goto('/forgot-password');
+  await page.getByLabel('Email address').fill(`nobody-${run}@example.com`);
+  await press(page, 'Send code');
+  await page.getByRole('link', { name: 'Enter the code' }).click();
+  await page.getByLabel('Code from the email').fill('made-up');
+  await page.getByLabel('New password', { exact: true }).fill(password);
+  await page.getByLabel('New password again').fill(password);
+  await press(page, 'Change password');
+  await expect(page.getByText('wrong, used or expired')).toBeVisible();
+});

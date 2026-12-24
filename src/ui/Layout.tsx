@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router';
+import { Link, NavLink, Outlet } from 'react-router';
 
 import { useAuth, useSession } from '../auth/auth-context';
 
@@ -20,6 +20,7 @@ export function Layout() {
           <span>
             {username} <span className="quiet">({role})</span>
           </span>
+          <Link to="/password">Password</Link>
           <button className="button button-quiet" onClick={logout}>
             Log out
           </button>

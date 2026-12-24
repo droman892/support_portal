@@ -1,8 +1,11 @@
 import { Navigate, Route, Routes } from 'react-router';
 
 import { AuthProvider } from './auth/AuthProvider';
+import { ChangePasswordPage } from './auth/ChangePasswordPage';
+import { ForgotPasswordPage } from './auth/ForgotPasswordPage';
 import { LoginPage } from './auth/LoginPage';
 import { RequireLogin } from './auth/RequireLogin';
+import { ResetPasswordPage } from './auth/ResetPasswordPage';
 import { NewTicketPage } from './tickets/NewTicketPage';
 import { SummaryPage } from './tickets/SummaryPage';
 import { TicketListPage } from './tickets/TicketListPage';
@@ -15,6 +18,8 @@ export function App() {
     <AuthProvider>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route element={<RequireLogin />}>
           <Route element={<Layout />}>
             <Route index element={<Navigate to="/tickets" replace />} />
@@ -22,6 +27,7 @@ export function App() {
             <Route path="tickets/new" element={<NewTicketPage />} />
             <Route path="tickets/:id" element={<TicketPage />} />
             <Route path="summary" element={<SummaryPage />} />
+            <Route path="password" element={<ChangePasswordPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Route>

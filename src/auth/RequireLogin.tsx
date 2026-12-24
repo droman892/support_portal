@@ -11,7 +11,7 @@ export function RequireLogin() {
 
   if (!session) {
     // The user returns to this page after logging in, unless they left on purpose.
-    const from = ended === 'logout' ? undefined : location;
+    const from = ended === 'logout' || ended === 'new-password' ? undefined : location;
     return <Navigate to="/login" replace state={{ from }} />;
   }
   // The key gives each login its own cache, so one user never sees data loaded for another.

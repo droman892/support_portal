@@ -12,6 +12,7 @@ The web app for a support ticket system, built with React and TypeScript. Staff 
 - **Find tickets** by status, priority, agent, customer or number, and sort them. Filters are part of the address, so a view can be bookmarked and shared.
 - **Work on a ticket:** edit its details, move it through its lifecycle, and record whether the customer accepts the fix. Admins also assign tickets.
 - **Create tickets.** A number that already exists links to its ticket.
+- **Change a password,** or reset a forgotten one with a code sent by email.
 - **See counts** by status, priority and customer, each linked to its tickets.
 
 Screens offer only what the ticket's status and the user's role allow. ticket_service checks every change again.
@@ -82,7 +83,7 @@ Everything on these screens has an exact answer: which tickets match a filter, w
 - The customer filter needs the full name, because ticket_service matches names exactly. The box suggests the names that exist.
 - Agents see colleagues as numbers, such as "Agent 3", unless ticket_service offers the `/agents` endpoint. Admins always see names.
 - The notes from past resolution decisions are not shown, because ticket_service stores them but does not return them.
-- There are no screens yet for CSV import, managing users or changing a password. ticket_service supports all three.
+- There are no screens yet for CSV import or managing users. ticket_service supports both.
 
 ## License
 

@@ -18,10 +18,13 @@ async function expectNoViolations(page: Page) {
 
 test.beforeEach(({ page }) => useFakeApi(page));
 
-test('login has no WCAG A/AA violations', async ({ page }) => {
-  await page.goto('/login');
-  await expectNoViolations(page);
-});
+for (const path of ['/login', '/forgot-password', '/reset-password']) {
+  test(`${path} has no WCAG A/AA violations`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expectNoViolations(page);
+  });
+}
 
 // Add each new screen here, with its main heading.
 const PAGES = [
@@ -32,6 +35,7 @@ const PAGES = [
   ['/tickets/6', 'Ticket 100000006'],
   ['/tickets/7', 'Ticket 100000007'],
   ['/summary', 'Summary'],
+  ['/password', 'Change password'],
   ['/nowhere', 'Page not found'],
 ] as const;
 

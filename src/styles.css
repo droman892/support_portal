@@ -141,6 +141,7 @@ main:focus {
   align-items: center;
   gap: 0.75rem;
   margin-left: auto;
+  white-space: nowrap;
 }
 
 .page-heading {
@@ -557,4 +558,13 @@ thead th {
   background: transparent;
   border-color: var(--line);
   color: var(--ink-quiet);
+}
+
+.after-form {
+  margin-top: 1.25rem;
+}
+
+.after-form a {
+  display: inline-block;
+  padding: 0.25rem 0;
 }
