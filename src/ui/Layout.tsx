@@ -13,9 +13,7 @@ export function Layout() {
       <header className="top-bar">
         <p className="brand">Support Portal</p>
         <nav aria-label="Main">
-          <NavLink to="/" end>
-            Home
-          </NavLink>
+          <NavLink to="/tickets">Tickets</NavLink>
         </nav>
         <div className="account">
           <span>

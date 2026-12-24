@@ -7,7 +7,7 @@ export function NotFoundPage() {
     <>
       <PageHeading title="Page not found" />
       <p>
-        Nothing is at this address. <Link to="/">Go to the home page</Link>.
+        Nothing is at this address. <Link to="/">Go to the ticket list</Link>.
       </p>
     </>
   );

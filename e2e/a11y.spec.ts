@@ -1,22 +1,50 @@
-// Automated accessibility checks (WCAG 2.1 A/AA) with axe-core + Playwright.
-// devDependencies: @playwright/test @axe-core/playwright
-// Catches ~30–50% of issues automatically; still do keyboard + screen-reader spot checks for key flows.
-import { test, expect } from '@playwright/test';
+// Automated accessibility checks (WCAG 2.1 A and AA) with axe-core and Playwright.
+// They catch only part of the problems. Check the main paths by keyboard and screen reader too.
 import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
 
-// Add each new screen here.
-const PAGES = ['/login'];
+import { logInAs, useFakeApi } from './fake-api';
 
-for (const path of PAGES) {
-  test(`a11y: ${path} has no WCAG A/AA violations`, async ({ page }) => {
+async function expectNoViolations(page: Page) {
+  await page.waitForLoadState('networkidle');
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  const summary = results.violations.map(
+    (v) => `${v.impact}: ${v.id}, ${v.help} (${v.nodes.length} nodes)`,
+  );
+  expect(summary, summary.join('\n')).toEqual([]);
+}
+
+test.beforeEach(({ page }) => useFakeApi(page));
+
+test('login has no WCAG A/AA violations', async ({ page }) => {
+  await page.goto('/login');
+  await expectNoViolations(page);
+});
+
+// Add each new screen here, with its main heading.
+const PAGES = [
+  ['/tickets', 'Tickets'],
+  ['/nowhere', 'Page not found'],
+] as const;
+
+for (const [path, heading] of PAGES) {
+  test(`${path} has no WCAG A/AA violations`, async ({ page }) => {
+    await logInAs(page, 'admin');
     await page.goto(path);
-    await page.waitForLoadState('networkidle');
-    const results = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-      .analyze();
-    const summary = results.violations.map(
-      (v) => `${v.impact}: ${v.id} — ${v.help} (${v.nodes.length} nodes)`,
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+    await expectNoViolations(page);
+  });
+
+  test(`${path} does not scroll sideways on a phone`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await logInAs(page, 'admin');
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
     );
-    expect(summary, summary.join('\n')).toEqual([]);
+    expect(overflow).toBeLessThanOrEqual(0);
   });
 }
