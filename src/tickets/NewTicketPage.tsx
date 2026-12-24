@@ -112,14 +112,15 @@ function CreateProblem({ error }: { error: Error }) {
 function AgentChoice({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const { role, userId } = useSession();
   const { agents, agentName } = useAgents();
-  const ids = new Set(agents.filter((agent) => agent.is_active).map((agent) => agent.id));
-  if (role === 'agent') ids.add(userId);
+  // An agent may take a new ticket, but only an admin may hand one to someone else.
+  const ids =
+    role === 'agent' ? [userId] : agents.filter((agent) => agent.is_active).map(({ id }) => id);
   return (
     <SelectField
       label="Assign to"
       options={[
         { value: '', label: 'Unassigned' },
-        ...[...ids].map((id) => ({ value: String(id), label: agentName(id) })),
+        ...ids.map((id) => ({ value: String(id), label: agentName(id) })),
       ]}
       value={value}
       onChange={(event) => onChange(event.target.value)}

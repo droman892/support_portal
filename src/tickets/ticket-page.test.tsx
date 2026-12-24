@@ -289,6 +289,22 @@ describe('creating a ticket', () => {
     );
   });
 
+  it('lets an agent take the ticket but not hand it to a colleague', async () => {
+    server.use(
+      http.get('*/api/agents', () =>
+        HttpResponse.json([{ id: 8, username: 'priya', is_active: true }]),
+      ),
+    );
+    logInAs();
+    renderApp('/tickets/new');
+    const box = await screen.findByLabelText('Assign to');
+    expect(
+      within(box)
+        .getAllByRole('option')
+        .map((item) => item.textContent),
+    ).toEqual(['Unassigned', 'sam (you)']);
+  });
+
   it('names every missing field at once', async () => {
     logInAs();
     const { user } = renderApp('/tickets/new');

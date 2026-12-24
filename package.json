@@ -18,9 +18,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:a11y": "playwright test",
+    "test:a11y": "playwright test --project=chromium",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
-    "prepare": "lefthook install"
+    "prepare": "lefthook install",
+    "test:live": "playwright test --project=live"
   },
   "dependencies": {
     "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",

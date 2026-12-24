@@ -552,3 +552,9 @@ thead th {
 .counts tbody th {
   width: 100%;
 }
+
+.button-quiet:disabled {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink-quiet);
+}
