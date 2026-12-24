@@ -1,0 +1,46 @@
+# Secret scanning + dependency vulnerability audit.
+# Runs on every PR, on every push, and weekly (catches newly disclosed CVEs in unchanged code).
+# "Secret Scan" is a required status check for branch protection.
+name: Security
+
+on:
+  pull_request:
+  push:
+    branches-ignore: ['dependabot/**']
+  schedule:
+    - cron: '23 6 * * 1' # Mondays 06:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    name: Secret Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history: secrets removed in a later commit are still leaked
+      - name: Install gitleaks
+        env:
+          GITLEAKS_VERSION: '8.18.4' # bump periodically: https://github.com/gitleaks/gitleaks/releases
+        run: |
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            | tar -xz -C /usr/local/bin gitleaks
+          gitleaks version
+      - name: Scan repository history
+        run: gitleaks detect --source . --redact --no-banner -v
+
+  deps-node:
+    name: Dependency Audit (Node)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: npm audit (production deps, high+)
+        run: npm audit --omit=dev --audit-level=high

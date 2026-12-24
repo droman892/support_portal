@@ -1,0 +1,47 @@
+# Checks the pull request title, body and branch name for blocked terms.
+# It runs apart from ci.yml because it also has to run when only the title or body is edited ("edited").
+# Without that, text added after the checks passed would never be checked, and fixing bad text would need a new push.
+# "Blocked terms in the pull request" is a required status check for branch protection. "synchronize" is included
+# because a required check has to report on every new head commit. On a push without a pull request, only the branch
+# name is checked, so small changes that skip the pull request still get the required check.
+name: Pull request text
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+  push:
+    branches-ignore: ['dependabot/**']
+
+permissions:
+  contents: read
+
+# A newer run for the same pull request cancels the older one.
+concurrency:
+  group: pr-text-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pr-text:
+    name: Blocked terms in the pull request
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Values come in through env and are never interpolated into the script.
+      # The body of a Dependabot pull request is skipped (its title and branch are not), because it quotes upstream
+      # release notes. The skip needs the bot as author and a dependabot/ branch in this repository, so a fork can't use it.
+      - name: Check title, body and branch
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          HEAD_REF: ${{ github.head_ref || github.ref_name }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          if [ "$PR_AUTHOR" = "dependabot[bot]" ] && [ "$PR_HEAD_REPO" = "$GITHUB_REPOSITORY" ] && [ "${HEAD_REF#dependabot/}" != "$HEAD_REF" ]; then
+            PR_BODY=""
+          fi
+          node tools/checks/check-terms.mjs --env PR_TITLE --env PR_BODY --env HEAD_REF

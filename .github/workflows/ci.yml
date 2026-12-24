@@ -1,0 +1,104 @@
+# Core CI. Runs on every PR and on every push, so a branch is fully checked before main moves to it.
+# "CI Pass" is the single required status check for branch protection (it fails if any job fails).
+# Gate commands are defined once in tools/checks/config.json "gates" and run here through gate.mjs --ci.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches-ignore: ['dependabot/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node:
+    name: Node checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Format check
+        run: node tools/checks/gate.mjs format --stack node --ci
+      - name: Lint
+        run: node tools/checks/gate.mjs lint --stack node --ci
+      - name: Typecheck
+        run: node tools/checks/gate.mjs typecheck --stack node --ci
+      - name: Test (with coverage)
+        run: node tools/checks/gate.mjs test --stack node --ci
+      - name: Build
+        run: node tools/checks/gate.mjs build --stack node --ci
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-node
+          path: coverage/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  policy:
+    name: Policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Values come in through env and are never interpolated into the script.
+      # The pull request title and body are checked by pr-text.yml, which also reruns when they are edited.
+      - name: Blocked terms and local-only paths (commits, identities, changes, tree, branch)
+        env:
+          EVENT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          HEAD_REF: ${{ github.head_ref || github.ref_name }}
+        run: |
+          # A pushed branch is compared with main, so every commit on it is checked, not only the newest.
+          BASE="$EVENT_BASE"
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF_NAME" != "main" ]; then
+            BASE="$(git merge-base origin/main "$HEAD_SHA")"
+          fi
+          node tools/checks/check-terms.mjs --range "${BASE}..${HEAD_SHA}"
+          node tools/checks/check-terms.mjs --tree "${HEAD_SHA}"
+          node tools/checks/check-terms.mjs --env HEAD_REF
+      - name: Commit messages
+        env:
+          EVENT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          BASE="$EVENT_BASE"
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF_NAME" != "main" ]; then
+            BASE="$(git merge-base origin/main "$HEAD_SHA")"
+          fi
+          node tools/checks/check-commit-msg.mjs --range "${BASE}..${HEAD_SHA}"
+      - name: Docs
+        run: node tools/checks/gate.mjs docs --ci
+
+  ci-pass:
+    name: CI Pass
+    if: always()
+    needs: [node, policy]
+    runs-on: ubuntu-latest
+    steps:
+      - name: All jobs succeeded
+        env:
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: |
+          if [ "$FAILED" = "true" ]; then
+            echo "::error::One or more CI jobs failed."
+            exit 1
+          fi

@@ -1,0 +1,144 @@
+{
+  "$comment": "Project checks config, used by the git hooks (lefthook), CI and tools/checks/gate.mjs.",
+  "project": {
+    "$comment": "team: solo | team. With solo and toolAttribution false, commit messages may not carry attribution trailers (Co-authored-by and similar).",
+    "team": "solo",
+    "toolAttribution": false
+  },
+  "gates": {
+    "$comment": "Each gate is defined once here. lefthook and CI (--ci) run these by name: node tools/checks/gate.mjs <name>. changedCommand ({files}) and selectedCommand ({tests}) are only used when checking changed files.",
+    "format": [
+      {
+        "stack": "node",
+        "command": "npx --no -- prettier --check ."
+      }
+    ],
+    "lint": [
+      {
+        "stack": "node",
+        "command": "npm run lint",
+        "changedCommand": "npx --no -- eslint {files}",
+        "paths": [
+          "**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}",
+          "eslint.config.*",
+          "package.json"
+        ],
+        "timeoutSec": 300
+      }
+    ],
+    "typecheck": [
+      {
+        "stack": "node",
+        "command": "npm run typecheck",
+        "paths": [
+          "**/*.{ts,tsx,mts,cts}",
+          "tsconfig*.json",
+          "package.json"
+        ],
+        "timeoutSec": 300
+      }
+    ],
+    "test": [
+      {
+        "stack": "node",
+        "command": "npm test",
+        "ciCommand": "npm test -- --coverage",
+        "selectedCommand": "npx --no -- vitest run {tests}",
+        "paths": [
+          "**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}",
+          "package.json"
+        ],
+        "timeoutSec": 600
+      }
+    ],
+    "build": [
+      {
+        "stack": "node",
+        "command": "npm run build --if-present",
+        "timeoutSec": 600
+      }
+    ],
+    "docs": [
+      {
+        "builtin": "docs"
+      }
+    ]
+  },
+  "services": [],
+  "commitMsg": {
+    "conventional": false,
+    "blockedTrailers": [
+      "co-authored-by",
+      "generated-by",
+      "generated-with",
+      "assisted-by",
+      "created-with",
+      "made-with",
+      "written-by"
+    ]
+  },
+  "blockedTerms": {
+    "$comment": "SHA-256 digests only. Add one with: node tools/checks/hash-term.mjs --add (run it in your own terminal). Built-in terms are always checked as well.",
+    "digests": [],
+    "maxWords": 3
+  },
+  "format": [
+    {
+      "extensions": [
+        ".js",
+        ".jsx",
+        ".mjs",
+        ".cjs",
+        ".ts",
+        ".tsx",
+        ".mts",
+        ".cts",
+        ".json",
+        ".css",
+        ".scss",
+        ".html",
+        ".md",
+        ".yml",
+        ".yaml"
+      ],
+      "command": "npx --no -- prettier --write --log-level warn",
+      "ignore": [
+        "**/package-lock.json",
+        "**/CHANGELOG.md"
+      ]
+    }
+  ],
+  "secretScanIgnore": [],
+  "debugScanIgnore": [],
+  "secretScan": true,
+  "debugScan": true,
+  "docsSync": {
+    "$comment": "enabled turns on the docs gate. watch/docs: changing watched files requires a docs change in the same turn. The content checks cover links, backticked repo paths, ADR numbers and .env.example. routeCheck is an optional project command, for example a script that compares routes with the API docs.",
+    "enabled": true,
+    "watch": [],
+    "docs": [
+      "README.md",
+      "CHANGELOG.md",
+      "docs/**"
+    ],
+    "checkLinks": true,
+    "linkFiles": [
+      "README.md",
+      "docs/**/*.md"
+    ],
+    "pathIgnore": [],
+    "adrDir": "docs/adr",
+    "envExample": ".env.example",
+    "envCheck": true,
+    "envSources": {},
+    "envIgnore": [
+      "NODE_ENV",
+      "CI",
+      "PATH",
+      "HOME",
+      "PWD",
+      "TZ"
+    ],
+    "routeCheck": null
+  }
+}

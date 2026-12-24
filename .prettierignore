@@ -1,0 +1,10 @@
+node_modules
+dist
+build
+coverage
+.next
+package-lock.json
+pnpm-lock.yaml
+CHANGELOG.md
+# Kit-owned check scripts (also excluded from ESLint); not reformatted per project
+tools/checks/

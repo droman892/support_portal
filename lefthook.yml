@@ -1,0 +1,56 @@
+# Git hooks (https://lefthook.dev). Cross-platform, works for Node and Python.
+# Install once per clone with `npx lefthook install` (Node) or `lefthook install` (pip install lefthook).
+#
+# One definition per gate. The lint, typecheck, test (and other) commands are defined once in
+# tools/checks/config.json "gates" and run here and by CI through tools/checks/gate.mjs.
+# Remove a stack by deleting its steps there, not here.
+#
+# pre-commit = fast, staged files only (local gate, secret scan, blocked terms and local-only paths, format)
+# commit-msg = attribution trailers, blocked terms, optional Conventional Commits
+# pre-push   = slower, whole project (lint, typecheck, tests) plus blocked terms in pushed refs and commits
+# CI runs the same gates again. Hooks are the early warning, CI is the gate.
+
+# The local gate runs first and alone (piped, priority 1). It runs a developer's optional local-only commit gate
+# when one is installed in this clone, and does nothing otherwise (a fresh clone, CI). Keep it first in each hook.
+pre-commit:
+  piped: true
+  commands:
+    local-gate:
+      priority: 1
+      run: node tools/checks/local-gate.mjs
+    secrets:
+      priority: 2
+      run: node tools/checks/scan-staged-secrets.mjs
+    terms:
+      priority: 3
+      run: node tools/checks/check-terms.mjs --staged
+    format:
+      priority: 4
+      run: node tools/checks/format-staged.mjs {staged_files}
+      stage_fixed: true
+
+# Merge commits skip pre-commit, so the local gate also runs here.
+pre-merge-commit:
+  commands:
+    local-gate:
+      run: node tools/checks/local-gate.mjs --stage pre-merge-commit
+
+# commit-msg runs after every pre-commit command, so the local gate checks the final tree here again
+# (the format step re-stages files with stage_fixed, which must not change code that already passed).
+commit-msg:
+  piped: true
+  commands:
+    local-gate:
+      priority: 1
+      run: node tools/checks/local-gate.mjs --stage commit-msg
+    message:
+      priority: 2
+      run: node tools/checks/check-commit-msg.mjs {1}
+
+pre-push:
+  commands:
+    terms:
+      run: node tools/checks/check-terms.mjs --refs
+      use_stdin: true
+    gates:
+      run: node tools/checks/gate.mjs lint typecheck test
