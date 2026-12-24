@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from 'react-router';
 
+import { useSession } from '../auth/auth-context';
 import { LoadProblem } from '../ui/LoadProblem';
 import { PageHeading } from '../ui/PageHeading';
 import { FilterBar } from './FilterBar';
@@ -15,6 +16,7 @@ import { useTicketPage } from './queries';
 import { TicketTable } from './TicketTable';
 
 export function TicketListPage() {
+  const { role } = useSession();
   const [params, setParams] = useSearchParams();
   const filters = readFilters(params);
   const { data, error, isPlaceholderData, refetch } = useTicketPage(filters);
@@ -23,9 +25,16 @@ export function TicketListPage() {
   return (
     <>
       <PageHeading title="Tickets">
-        <Link to="/tickets/new" className="button">
-          Create ticket
-        </Link>
+        <div className="button-row">
+          {role === 'admin' && (
+            <Link to="/tickets/import" className="button button-quiet">
+              Import CSV
+            </Link>
+          )}
+          <Link to="/tickets/new" className="button">
+            Create ticket
+          </Link>
+        </div>
       </PageHeading>
       <FilterBar filters={filters} onChange={change} />
       {error ? (

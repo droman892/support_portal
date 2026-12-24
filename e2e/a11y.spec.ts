@@ -30,6 +30,7 @@ for (const path of ['/login', '/forgot-password', '/reset-password']) {
 const PAGES = [
   ['/tickets', 'Tickets'],
   ['/tickets/new', 'Create ticket'],
+  ['/tickets/import', 'Import tickets'],
   ['/tickets/1', 'Ticket 100000001'],
   ['/tickets/4', 'Ticket 100000004'],
   ['/tickets/6', 'Ticket 100000006'],

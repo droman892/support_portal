@@ -50,6 +50,14 @@ export interface TicketSummary {
   by_customer: Record<string, number>;
 }
 
+export interface ImportResult {
+  total: number;
+  inserted: number;
+  updated: number;
+  skipped: number;
+  errors: { row_number: number; ticket_id: string; reason: string }[];
+}
+
 export interface User {
   id: number;
   username: string;

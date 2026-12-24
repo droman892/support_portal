@@ -196,3 +196,23 @@ test('an admin creates, promotes and deactivates a user', async ({ page }) => {
   await press(page, 'Log in');
   await expect(page.getByRole('alert')).toHaveText('The username or password is wrong.');
 });
+
+test('an admin imports a file and sees why a row was skipped', async ({ page }) => {
+  const number = String(Math.floor(100_000_000 + Math.random() * 900_000_000));
+  const rows = [
+    'ticket_id,customer,priority,status,hours',
+    `${number},Imported ${run},high,new,2.5`,
+    `12,Imported ${run},high,new,2.5`,
+  ];
+  const file = { name: 'a.csv', mimeType: 'text/csv', buffer: Buffer.from(rows.join('\n')) };
+  await page.goto('/tickets/import');
+  await logIn(page, ADMIN);
+  await page.getByLabel('CSV file').setInputFiles(file);
+  await press(page, 'Import');
+  await expect(page.getByText('Of 2 rows, 1 added, 0 updated and 1 skipped.')).toBeVisible();
+  await expect(page.getByRole('row', { name: /^3 12 .*9 digits/ })).toBeVisible();
+
+  await page.getByLabel('CSV file').setInputFiles({ ...file, buffer: Buffer.from('a,b\n1,2') });
+  await press(page, 'Import');
+  await expect(page.getByRole('alert')).toContainText('Nothing was imported.');
+});

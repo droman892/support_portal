@@ -23,6 +23,7 @@ export class ApiError extends Error {
 
 export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH';
+  /** Sent as JSON, except a FormData, which is sent as an upload. */
   body?: unknown;
   query?: Record<string, string | number | undefined>;
   signal?: AbortSignal | undefined;
@@ -45,7 +46,9 @@ export function createApiClient({ token, onUnauthorized }: ClientConfig = {}): A
   return async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
     const headers = new Headers({ accept: 'application/json' });
     if (token) headers.set('authorization', `Bearer ${token}`);
-    if (options.body !== undefined) headers.set('content-type', 'application/json');
+    const isUpload = options.body instanceof FormData;
+    // The browser sets the type of an upload itself, because it has to name the separator it chose.
+    if (options.body !== undefined && !isUpload) headers.set('content-type', 'application/json');
 
     const timeout = AbortSignal.timeout(TIMEOUT_MS);
     const init: RequestInit = {
@@ -53,7 +56,8 @@ export function createApiClient({ token, onUnauthorized }: ClientConfig = {}): A
       headers,
       signal: options.signal ? AbortSignal.any([options.signal, timeout]) : timeout,
     };
-    if (options.body !== undefined) init.body = JSON.stringify(options.body);
+    if (options.body instanceof FormData) init.body = options.body;
+    else if (options.body !== undefined) init.body = JSON.stringify(options.body);
 
     let response: Response;
     try {

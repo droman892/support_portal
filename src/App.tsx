@@ -7,6 +7,7 @@ import { ForgotPasswordPage } from './auth/ForgotPasswordPage';
 import { LoginPage } from './auth/LoginPage';
 import { RequireLogin } from './auth/RequireLogin';
 import { ResetPasswordPage } from './auth/ResetPasswordPage';
+import { ImportPage } from './tickets/ImportPage';
 import { NewTicketPage } from './tickets/NewTicketPage';
 import { SummaryPage } from './tickets/SummaryPage';
 import { TicketListPage } from './tickets/TicketListPage';
@@ -33,6 +34,7 @@ export function App() {
             <Route path="summary" element={<SummaryPage />} />
             <Route path="password" element={<ChangePasswordPage />} />
             <Route element={<AdminOnly />}>
+              <Route path="tickets/import" element={<ImportPage />} />
               <Route path="users" element={<UserListPage />} />
               <Route path="users/new" element={<NewUserPage />} />
               <Route path="users/:id" element={<UserPage />} />

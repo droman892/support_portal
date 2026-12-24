@@ -16,6 +16,9 @@ updates:
       # typescript-eslint does not support TypeScript 6.1 or later yet.
       - dependency-name: typescript
         versions: ['>=6.1.0']
+      # Vitest 5.1.2 cannot read files from jsdom 31.3, which breaks the upload tests.
+      - dependency-name: jsdom
+        versions: ['31.3.x']
     groups:
       minor-and-patch:
         update-types: [minor, patch]

@@ -13,6 +13,7 @@ The web app for a support ticket system, built with React and TypeScript. Staff 
 - **Work on a ticket:** edit its details, move it through its lifecycle, and record whether the customer accepts the fix. Admins also assign tickets.
 - **Create tickets.** A number that already exists links to its ticket.
 - **Change a password,** or reset a forgotten one with a code sent by email.
+- **Import tickets from a CSV file,** as an admin, with a reason for every row that was skipped.
 - **Manage users,** as an admin: create accounts, change roles, set passwords, and deactivate or reactivate people.
 - **See counts** by status, priority and customer, each linked to its tickets.
 
@@ -84,7 +85,6 @@ Everything on these screens has an exact answer: which tickets match a filter, w
 - The customer filter needs the full name, because ticket_service matches names exactly. The box suggests the names that exist.
 - Agents see colleagues as numbers, such as "Agent 3", unless ticket_service offers the `/agents` endpoint. Admins always see names.
 - The notes from past resolution decisions are not shown, because ticket_service stores them but does not return them.
-- There is no screen yet for CSV import, which ticket_service supports.
 
 ## License
 
