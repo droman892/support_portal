@@ -4,6 +4,7 @@ import { AuthProvider } from './auth/AuthProvider';
 import { LoginPage } from './auth/LoginPage';
 import { RequireLogin } from './auth/RequireLogin';
 import { NewTicketPage } from './tickets/NewTicketPage';
+import { SummaryPage } from './tickets/SummaryPage';
 import { TicketListPage } from './tickets/TicketListPage';
 import { TicketPage } from './tickets/TicketPage';
 import { Layout } from './ui/Layout';
@@ -20,6 +21,7 @@ export function App() {
             <Route path="tickets" element={<TicketListPage />} />
             <Route path="tickets/new" element={<NewTicketPage />} />
             <Route path="tickets/:id" element={<TicketPage />} />
+            <Route path="summary" element={<SummaryPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Route>

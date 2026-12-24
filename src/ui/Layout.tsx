@@ -14,6 +14,7 @@ export function Layout() {
         <p className="brand">Support Portal</p>
         <nav aria-label="Main">
           <NavLink to="/tickets">Tickets</NavLink>
+          <NavLink to="/summary">Summary</NavLink>
         </nav>
         <div className="account">
           <span>
