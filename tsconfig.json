@@ -13,7 +13,8 @@
     "noFallthroughCasesInSwitch": true,
     "forceConsistentCasingInFileNames": true,
     "isolatedModules": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true
   },
-  "include": ["src", "e2e", "*.config.ts"]
+  "include": ["src", "config", "e2e", "*.config.ts"]
 }

@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 // Add each new screen here.
-const PAGES = ['/'];
+const PAGES = ['/login'];
 
 for (const path of PAGES) {
   test(`a11y: ${path} has no WCAG A/AA violations`, async ({ page }) => {

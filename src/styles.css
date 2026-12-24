@@ -1,0 +1,251 @@
+/* The typeface is Atkinson Hyperlegible, drawn so that look-alike characters stay distinct. Staff
+   read nine-digit ticket numbers all day, so 0 and O, or 1 and l, must never be confused. */
+:root {
+  --ink: #17252b;
+  --ink-quiet: #4d5f67;
+  --ground: #eef3f4;
+  --surface: #ffffff;
+  --line: #c9d5d8;
+  --action: #0b5c7a;
+  --action-strong: #08465d;
+  --danger: #a32020;
+  --danger-ground: #fdeeee;
+  --good: #1d6b43;
+  --good-ground: #e8f5ee;
+
+  /* Who a ticket is waiting on. */
+  --wait-nobody: #5b3fa8;
+  --wait-us: #0b5c7a;
+  --wait-customer: #9a5300;
+  --wait-outside: #8a2c5c;
+  --wait-done: #1d6b43;
+
+  color-scheme: light;
+  color: var(--ink);
+  background: var(--ground);
+  font-family: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+h1:focus {
+  outline: none;
+}
+
+h2 {
+  font-size: 1.1875rem;
+  line-height: 1.3;
+}
+
+a {
+  color: var(--action);
+  text-underline-offset: 0.15em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: 2px;
+}
+
+main {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 1.75rem 1.25rem 4rem;
+}
+
+main:focus {
+  outline: none;
+}
+
+.quiet {
+  color: var(--ink-quiet);
+}
+
+.stack {
+  display: grid;
+  gap: 1rem;
+}
+
+.brand {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  padding: 0.5rem 1rem;
+  background: var(--surface);
+  z-index: 1;
+}
+
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+.top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.75rem;
+  padding: 0.625rem 1.25rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.top-bar nav {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.top-bar nav a {
+  padding: 0.5rem 0;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+
+.top-bar nav a:hover {
+  border-color: var(--line);
+}
+
+.top-bar nav a[aria-current='page'] {
+  border-color: var(--action);
+  font-weight: 700;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+
+.page-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.button {
+  display: inline-block;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.125rem;
+  border: 1px solid var(--action);
+  border-radius: 4px;
+  background: var(--action);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--action-strong);
+}
+
+.button:disabled {
+  background: var(--ink-quiet);
+  border-color: var(--ink-quiet);
+  cursor: default;
+}
+
+.button-quiet {
+  background: transparent;
+  color: var(--action);
+}
+
+.button-quiet:hover {
+  background: var(--ground);
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+}
+
+.field label {
+  font-weight: 700;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid #738990;
+  border-radius: 4px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+
+.field [aria-invalid='true'] {
+  border: 2px solid var(--danger);
+}
+
+.field-hint {
+  color: var(--ink-quiet);
+  font-size: 0.9375rem;
+}
+
+.field-error {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.notice {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--action);
+  background: var(--surface);
+}
+
+.notice-error {
+  border-color: var(--danger);
+  background: var(--danger-ground);
+}
+
+.notice-success {
+  border-color: var(--good);
+  background: var(--good-ground);
+}
+
+.login {
+  max-width: 25rem;
+  padding-top: 12vh;
+}
+
+.login .brand {
+  margin-bottom: 2rem;
+  color: var(--action);
+}
