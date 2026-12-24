@@ -10,7 +10,7 @@ import { LoadProblem } from '../ui/LoadProblem';
 import { ResultNotice } from '../ui/Notice';
 import { PageHeading } from '../ui/PageHeading';
 import { AssignForm } from './AssignForm';
-import type { Result } from './change-problem';
+import type { Result } from '../ui/report-change';
 import { DecisionForm } from './DecisionForm';
 import { EditForm } from './EditForm';
 import { PRIORITY_LABELS } from './labels';

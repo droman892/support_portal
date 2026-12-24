@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router';
 
+import { AdminOnly } from './auth/AdminOnly';
 import { AuthProvider } from './auth/AuthProvider';
 import { ChangePasswordPage } from './auth/ChangePasswordPage';
 import { ForgotPasswordPage } from './auth/ForgotPasswordPage';
@@ -12,6 +13,9 @@ import { TicketListPage } from './tickets/TicketListPage';
 import { TicketPage } from './tickets/TicketPage';
 import { Layout } from './ui/Layout';
 import { NotFoundPage } from './ui/NotFoundPage';
+import { NewUserPage } from './users/NewUserPage';
+import { UserListPage } from './users/UserListPage';
+import { UserPage } from './users/UserPage';
 
 export function App() {
   return (
@@ -28,6 +32,11 @@ export function App() {
             <Route path="tickets/:id" element={<TicketPage />} />
             <Route path="summary" element={<SummaryPage />} />
             <Route path="password" element={<ChangePasswordPage />} />
+            <Route element={<AdminOnly />}>
+              <Route path="users" element={<UserListPage />} />
+              <Route path="users/new" element={<NewUserPage />} />
+              <Route path="users/:id" element={<UserPage />} />
+            </Route>
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Route>

@@ -57,7 +57,8 @@ export async function useFakeApi(page: Page): Promise<void> {
         },
       });
     } else if (path === '/agents') await route.fulfill({ json: [agent] });
-    else if (path === '/users') await route.fulfill({ json: [account] });
+    else if (path === '/users')
+      await route.fulfill({ json: [account, { ...account, id: 8, username: 'priya' }] });
     else if (one) await route.fulfill({ json: tickets[Number(one[1]) - 1] });
     else await route.fulfill({ status: 404, json: { detail: 'Not Found' } });
   });

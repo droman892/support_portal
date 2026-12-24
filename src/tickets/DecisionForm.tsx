@@ -2,7 +2,8 @@ import { useState, type FormEvent } from 'react';
 
 import type { Ticket } from '../api/types';
 import { TextAreaField } from '../ui/TextAreaField';
-import { reportChange, type Result } from './change-problem';
+import { reportChange, type Result } from '../ui/report-change';
+import { changeProblem } from './change-problem';
 import { useDecideTicket } from './queries';
 
 interface Props {
@@ -46,6 +47,7 @@ export function DecisionForm({ ticket, onResult }: Props) {
     void reportChange(
       decide.mutateAsync({ decision: choice, note: text || null }),
       accepting ? 'Ticket closed.' : 'Moved back to In progress.',
+      changeProblem,
       onResult,
     );
   }

@@ -36,6 +36,9 @@ const PAGES = [
   ['/tickets/7', 'Ticket 100000007'],
   ['/summary', 'Summary'],
   ['/password', 'Change password'],
+  ['/users', 'Users'],
+  ['/users/new', 'Create user'],
+  ['/users/8', 'priya'],
   ['/nowhere', 'Page not found'],
 ] as const;
 

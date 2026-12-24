@@ -1,6 +1,7 @@
 import type { Ticket } from '../api/types';
 import { useSession } from '../auth/auth-context';
-import { reportChange, type Result } from './change-problem';
+import { reportChange, type Result } from '../ui/report-change';
+import { changeProblem } from './change-problem';
 import { STATUS_LABELS } from './labels';
 import { useUpdateTicket } from './queries';
 import { nextStatuses } from './rules';
@@ -37,6 +38,7 @@ export function StatusButtons({ ticket, onResult }: Props) {
               void reportChange(
                 update.mutateAsync({ status }),
                 `Moved to ${STATUS_LABELS[status]}.`,
+                changeProblem,
                 onResult,
               )
             }

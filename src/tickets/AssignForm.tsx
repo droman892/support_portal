@@ -3,7 +3,8 @@ import { useState, type FormEvent } from 'react';
 import type { Ticket } from '../api/types';
 import { useAgents } from '../staff/use-agents';
 import { SelectField } from '../ui/SelectField';
-import { reportChange, type Result } from './change-problem';
+import { reportChange, type Result } from '../ui/report-change';
+import { changeProblem } from './change-problem';
 import { useUpdateTicket } from './queries';
 
 interface Props {
@@ -35,6 +36,7 @@ export function AssignForm({ ticket, onResult }: Props) {
     void reportChange(
       update.mutateAsync({ assigned_agent_id: id }),
       id === null ? 'Ticket unassigned.' : `Assigned to ${agentName(id)}.`,
+      changeProblem,
       onResult,
     );
   }

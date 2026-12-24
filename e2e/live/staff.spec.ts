@@ -171,3 +171,28 @@ test('a reset request and a made-up code get safe answers', async ({ page }) => 
   await press(page, 'Change password');
   await expect(page.getByText('wrong, used or expired')).toBeVisible();
 });
+
+test('an admin creates, promotes and deactivates a user', async ({ page }) => {
+  const username = `new-${run}`;
+  await page.goto('/users/new');
+  await logIn(page, ADMIN);
+  await page.getByLabel('Username').fill(username);
+  await page.getByLabel('Email address').fill(`${username}@example.com`);
+  await page.getByLabel('New password', { exact: true }).fill(password);
+  await page.getByLabel('New password again').fill(password);
+  await press(page, 'Create user');
+  await expect(page.getByText('User created.')).toBeVisible();
+
+  await page.getByLabel('Role').selectOption('Admin');
+  await press(page, 'Save details');
+  await expect(page.getByText('Details saved.')).toBeVisible();
+
+  await press(page, 'Deactivate');
+  await press(page, `Deactivate ${username}`);
+  await expect(page.getByText('User deactivated')).toBeVisible();
+  await press(page, 'Log out');
+  await page.getByLabel('Username').fill(username);
+  await page.getByLabel('Password').fill(password);
+  await press(page, 'Log in');
+  await expect(page.getByRole('alert')).toHaveText('The username or password is wrong.');
+});

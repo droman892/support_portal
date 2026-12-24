@@ -15,6 +15,7 @@ export function Layout() {
         <nav aria-label="Main">
           <NavLink to="/tickets">Tickets</NavLink>
           <NavLink to="/summary">Summary</NavLink>
+          {role === 'admin' && <NavLink to="/users">Users</NavLink>}
         </nav>
         <div className="account">
           <span>
