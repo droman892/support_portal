@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 
 import { LoadProblem } from '../ui/LoadProblem';
 import { PageHeading } from '../ui/PageHeading';
@@ -22,7 +22,11 @@ export function TicketListPage() {
 
   return (
     <>
-      <PageHeading title="Tickets" />
+      <PageHeading title="Tickets">
+        <Link to="/tickets/new" className="button">
+          Create ticket
+        </Link>
+      </PageHeading>
       <FilterBar filters={filters} onChange={change} />
       {error ? (
         <LoadProblem what="The tickets" error={error} onRetry={() => void refetch()} />

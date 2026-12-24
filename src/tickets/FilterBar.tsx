@@ -1,12 +1,12 @@
 import { useId, useState, type FormEvent } from 'react';
 
-import { PRIORITIES, STATUSES, type Priority, type Status } from '../api/types';
+import { STATUSES, type Priority, type Status } from '../api/types';
 import { useSession } from '../auth/auth-context';
 import { useAgents } from '../staff/use-agents';
 import { SelectField } from '../ui/SelectField';
 import { TextField } from '../ui/TextField';
 import { hasFilters, MAX_CUSTOMER_LENGTH, type TicketFilters } from './filters';
-import { PRIORITY_LABELS, STATUS_LABELS } from './labels';
+import { priorityOptions, STATUS_LABELS } from './labels';
 import { useTicketSummary } from './queries';
 
 interface Props {
@@ -18,10 +18,7 @@ const statusOptions = [
   { value: '', label: 'Any status' },
   ...STATUSES.map((value) => ({ value, label: STATUS_LABELS[value] })),
 ];
-const priorityOptions = [
-  { value: '', label: 'Any priority' },
-  ...PRIORITIES.map((value) => ({ value, label: PRIORITY_LABELS[value] })),
-];
+const anyPriorityOptions = [{ value: '', label: 'Any priority' }, ...priorityOptions];
 
 export function FilterBar({ filters, onChange }: Props) {
   const change = (part: Partial<TicketFilters>) => onChange({ ...filters, ...part, page: 1 });
@@ -36,7 +33,7 @@ export function FilterBar({ filters, onChange }: Props) {
       />
       <SelectField
         label="Priority"
-        options={priorityOptions}
+        options={anyPriorityOptions}
         value={filters.priority ?? ''}
         onChange={(event) => change({ priority: (event.target.value || undefined) as Priority })}
       />

@@ -26,6 +26,11 @@ test('login has no WCAG A/AA violations', async ({ page }) => {
 // Add each new screen here, with its main heading.
 const PAGES = [
   ['/tickets', 'Tickets'],
+  ['/tickets/new', 'Create ticket'],
+  ['/tickets/1', 'Ticket 100000001'],
+  ['/tickets/4', 'Ticket 100000004'],
+  ['/tickets/6', 'Ticket 100000006'],
+  ['/tickets/7', 'Ticket 100000007'],
   ['/nowhere', 'Page not found'],
 ] as const;
 

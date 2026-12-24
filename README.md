@@ -2,7 +2,7 @@
 
 The web app for a support ticket system, built with React and TypeScript. It talks to [ticket_service](https://github.com/droman892/ticket_service), which owns all ticket data and rules, only through its API.
 
-**Status:** in development. Login and the ticket list work. Ticket pages come next.
+**Status:** in development. Staff can log in and work on tickets. Summary counts come next.
 
 ## Run it
 

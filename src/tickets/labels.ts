@@ -1,4 +1,4 @@
-import type { Priority, Status } from '../api/types';
+import { PRIORITIES, type Priority, type Status } from '../api/types';
 
 export const STATUS_LABELS: Record<Status, string> = {
   new: 'New',
@@ -26,3 +26,8 @@ export const PRIORITY_LABELS: Record<Priority, string> = {
   medium: 'Medium',
   high: 'High',
 };
+
+export const priorityOptions = PRIORITIES.map((value) => ({
+  value,
+  label: PRIORITY_LABELS[value],
+}));
