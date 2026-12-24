@@ -37,6 +37,10 @@ jobs:
     env:
       DATABASE_URL: postgresql+asyncpg://ticket_service@127.0.0.1:5432/ticket_service
       LIVE_ADMIN_USERNAME: admin
+      # The tests log in many times from one address, and the normal limit is 10 a minute.
+      RATE_LIMIT_LOGIN_IP: 200/1m
+      RATE_LIMIT_LOGIN_GLOBAL: 200/1m
+      RATE_LIMIT_LOGIN_USERNAME: 200/15m
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -70,7 +74,9 @@ jobs:
           nohup python -m uvicorn src.main:app --port 8000 > ../ticket_service.log 2>&1 &
           curl --retry 20 --retry-delay 1 --retry-all-errors -fsS http://127.0.0.1:8000/health
       - run: npm ci
+      # A stalled download fails here in minutes instead of using up the whole job.
       - run: npx playwright install --with-deps chromium
+        timeout-minutes: 6
       - run: npm run build
       - name: Run the live tests
         run: npm run test:live

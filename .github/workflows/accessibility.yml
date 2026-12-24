@@ -20,7 +20,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      # A stalled download fails here in minutes instead of using up the whole job.
       - run: npx playwright install --with-deps chromium
+        timeout-minutes: 6
       - name: Build
         run: npm run build
       - name: Run a11y tests
